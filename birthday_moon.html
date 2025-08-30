@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🎂 HBD untuk Moon – Fireworks Edition</title>
+  <style>
+    :root { --rad: 22px; --glass: rgba(255,255,255,.08); --line: rgba(255,255,255,.18); }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:#eef4ff; overflow:hidden;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, #ffd16655, transparent),
+        radial-gradient(900px 500px at -10% 80%, #118ab255, transparent),
+        linear-gradient(135deg, #0f1020 0%, #11182a 60%, #0b1020 100%);
+    }
+
+    /* Fireworks canvas */
+    #fx {
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+    }
+
+    /* Floating balloons */
+    .balloons { position:fixed; inset:0; overflow:hidden; z-index:1; pointer-events:none; }
+    .balloon {
+      position:absolute; bottom:-15vh; width:42px; height:56px; border-radius:50% 50% 50% 50%;
+      background: radial-gradient(circle at 30% 35%, #fff8, #0000 40%), var(--c, #ff6b6b);
+      box-shadow: inset -10px -16px 24px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.15);
+      animation: floatUp var(--dur,16s) linear infinite;
+      transform:translateX(-50%);
+    }
+    .balloon::after{
+      content:""; position:absolute; left:50%; bottom:-18px; width:2px; height:22px; background:#ffffff50; transform:translateX(-50%);
+    }
+    @keyframes floatUp{
+      0%{ transform:translate(-50%, 0) rotate(0deg); opacity:0 }
+      10%{ opacity:1 }
+      100%{ transform:translate(-50%, -120vh) rotate(6deg); opacity:.9 }
+    }
+
+    /* Card */
+    .wrap {
+      position:relative; z-index:2; height:100%; display:grid; place-items:center; padding:24px;
+    }
+    .card{
+      width:min(880px, 94vw);
+      background:var(--glass); border:1px solid var(--line); border-radius:var(--rad);
+      backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      overflow:hidden;
+      animation: appear .8s ease both;
+    }
+    @keyframes appear{ from{ transform:translateY(10px); opacity:0 } to{ transform:none; opacity:1 } }
+
+    .hero{
+      padding:28px 28px 8px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+      background: linear-gradient(180deg, rgba(255, 208, 128, .08), transparent);
+    }
+    .moon{
+      width:72px; height:72px; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff6, #fff1 40%, #0000 60%), #f3d8a1;
+      box-shadow: inset -12px -12px 24px rgba(0,0,0,.25), 0 0 40px #ffd16644;
+      position:relative;
+    }
+    .moon::after{ content:""; position:absolute; inset:0; border-radius:50%;
+      background: radial-gradient(circle at 70% 70%, transparent 60%, #0003 90%); mix-blend-mode:multiply; }
+    .title{ margin:0; font-size: clamp(22px, 3.2vw, 36px); text-shadow:0 0 18px #99ccff55; }
+    .tag{ font-size:12px; opacity:.85; border:1px solid var(--line); border-radius:999px; padding:.25rem .6rem; margin-left:8px; }
+
+    .content{ padding: 8px 28px 24px; line-height:1.65; font-size:16px; }
+    .divider{ height:1px; background: linear-gradient(90deg, transparent, #ffffff2a, transparent); margin: 10px 0 18px; }
+    .bullet{ margin:10px 0 }
+    .footer{ display:flex; gap:10px; padding: 14px 24px 22px; flex-wrap:wrap; border-top:1px solid var(--line); background:linear-gradient(180deg, transparent, rgba(255,255,255,.04));}
+    button{
+      border:1px solid #ffffff2a; background:#ffffff12; color:#eaf2ff;
+      padding:10px 14px; border-radius:12px; cursor:pointer; transition:.2s; font-weight:600;
+    }
+    button:hover{ background:#ffffff18; border-color:#ffffff44; transform:translateY(-1px) }
+    .dim{ opacity:.8; font-weight:500 }
+    .tiny{ opacity:.7; font-size:12px; text-align:right; padding:0 28px 18px }
+
+    /* “Happy Birthday” marquee ribbon */
+    .ribbon{
+      position:absolute; inset:auto 0 100%; height:44px; display:grid; place-items:center;
+      background:linear-gradient(90deg, #ff8fa3, #ffd166, #8ec5ff, #b28dff, #ff8fa3);
+      background-size:200% 100%; animation: hue 14s linear infinite;
+      color:#132; font-weight:800; letter-spacing:.6px;
+      text-shadow:0 1px 0 #fff8;
+      filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));
+    }
+    .ribbon span{ mix-blend-mode:plus-lighter }
+    @keyframes hue{ 0%{background-position:0 0} 100%{background-position:200% 0} }
+
+    /* Toast */
+    .toast{
+      position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+      background:#000a; color:#fff; padding:10px 14px; border-radius:10px; border:1px solid #ffffff30;
+      opacity:0; pointer-events:none; transition:.3s; z-index:3;
+    }
+    .toast.show{ opacity:1; transform:translate(-50%, -6px) }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="balloons" aria-hidden="true" id="balloons"></div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="ribbon"><span>🎉 HAPPY BIRTHDAY • SELAMAT ULANG TAHUN • SAENGIL CHUKA • FURTHER ORBIT, BIGGER DREAMS • </span></div>
+
+      <div class="hero">
+        <div class="moon"></div>
+        <div>
+          <h1 class="title">Selamat Ulang Tahun, <span id="nama">Kak Mundi</span><span class="tag">Moon / Bulan</span></h1>
+          <div class="sub" style="opacity:.85">HBD KAKAKU MAAF YA CUMA BEGINI <3</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div id="opening"></div>
+        <div class="divider"></div>
+        <div id="bullets"></div>
+        <div class="divider"></div>
+        <div id="punch"></div>
+        <p class="bullet"><strong>Penutup:</strong> Tetap jadi cahaya di malam siapa pun, dengan cara yang cuma kamu punya. HBD! 🎂🌕</p>
+      </div>
+
+      <div class="footer">
+        <button onclick="boomMany()">🎆 Ledakkan Petasan</button>
+        <button onclick="reroll()">🔀 Acak Ulang Ucapan</button>
+        <button class="dim" onclick="editNama()">✏️ Edit Nama</button>
+        <button class="dim" onclick="copyText()">📋 Salin Teks</button>
+      </div>
+      <div class="tiny">dibuat oleh irfan + sad mode</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Tersalin ke clipboard!</div>
+
+<script>
+  // ====== STATE (Edit di sini kalau mau default nama/panggilan) ======
+  let STATE = { nama: "Kak Mundi", panggilan: "Moon / Bulan" };
+
+  // ====== Ucapan ======
+  const bullets = [
+    "Semoga hidupmu seperti fase bulan: sabit sampai purnama—tetap bikin orang menengadah kagum.",
+    "Upgrade usia sukses: <code>umur_baru = umur_lama + 1;</code> // auto nambah tawa dan rezeki.",
+    "Tetap jadi satelit persahabatan paling setia—nggak pernah keluar dari orbit yang sayang padamu.",
+    "Kalau ada 'gerhana', anggap itu cuma bayangan lewat. Setelah itu bersinar lagi lebih terang!",
+    "Rezeki seterang purnama, ide seliar meteor, hati seteduh malam berbulan.",
+    "Semoga hari-harimu nggak lagi overthinking, cukup over–the–moon aja. 🌝",
+    "Kalau lagi capek, ingat: bahkan bulan pun punya fase istirahat. Kamu juga boleh redup sebentar.",
+    "Doaku: setiap target mendarat mulus—tanpa perlu roket cadangan. 🚀",
+    "Semoga lingkar pertemananmu sehangat selimut galaksi—nggak kepanasan, nggak kedinginan.",
+    "Di umur baru, semoga kamu makin jago bilang ‘nggak apa-apa’ ke hal yang bukan untukmu, biar orbitmu tetap sehat.",
+    "Kebahagiaanmu jangan dicicil—langsung lunasi tiap hari dengan senyum kecil yang konsisten.",
+    "Semoga semua drama hidupmu diarsipkan jadi highlight lucu, bukan cliffhanger. 🎬",
+    "Kalau rencana A gagal, ingat: alfabet masih ada sampai Z, plus emoji. 🅰️➡️🅿️",
+    "Semoga dompetmu setia seperti gravitasi: selalu balik lagi walau sempat melayang. 💸",
+    "Di timeline hidupmu, semoga algoritma semesta makin relevan dan minim iklan gangguan. 📈",
+    "Semoga tidurmu lelap seperti astronot mode hibernasi, bangun-bangun langsung purnama.",
+    "Semoga setiap ‘sad mode’ jadi intro lagu bahagia selanjutnya."
+  ];
+  const punchlines = [
+    "Terima kasih sudah jadi kakak onlen-ku—hadir di chat seperti gravitasi yang menenangkan. 🤝",
+    "Semoga notifikasi darimu selalu muncul pas lagi butuh semangat. 📲",
+    "Kalau bahagia itu gravitasi, kamu pusat orbit-nya. 🌚",
+    "Namamu Bulan, tapi vibe-mu bintang lima. ✨",
+    "Kalau semesta lagi buffering, sabar ya—progress bar-nya menuju hal baik. ⏳",
+    "Walau sad mode kadang nyala, kamu tetap lampu malam favorit kami."
+  ];
+
+  function sample(arr, n=1){
+    const pool=[...arr];
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    return pool.slice(0,n);
+  }
+
+  function render() {
+    document.getElementById('nama').textContent = STATE.nama;
+    const opening = `Halo <strong>${STATE.nama}</strong>—alias <em>${STATE.panggilan}</em>! Ini paket ucapan edisi kosmik khusus untukmu:`;
+    document.getElementById('opening').innerHTML = `<p class="bullet">${opening}</p>`;
+    const n = Math.floor(Math.random()*3)+4; // 4–6 bullets
+    const chosen = sample(bullets, n);
+    document.getElementById('bullets').innerHTML = chosen.map(t=>`<p class="bullet">• ${t}</p>`).join("");
+    document.getElementById('punch').innerHTML = `<p class="bullet"><em>${sample(punchlines,1)[0]}</em></p>`;
+  }
+
+  function reroll(){ render(); boomMany(2); toast('Diacak 🎲'); }
+
+  function editNama(){
+    const n = prompt("Nama yang ditampilkan:", STATE.nama) || STATE.nama;
+    const p = prompt("Panggilan:", STATE.panggilan) || STATE.panggilan;
+    STATE.nama = n.trim(); STATE.panggilan = p.trim(); render(); toast('Nama diperbarui ✏️'); boomMany(1);
+  }
+
+  function copyText(){
+    const b = Array.from(document.querySelectorAll('#bullets .bullet')).map(p => p.textContent).join("\n");
+    const text = `Selamat Ulang Tahun, ${STATE.nama} (${STATE.panggilan})!\n` +
+      `Halo ${STATE.nama}—alias ${STATE.panggilan}! Ini paket ucapan edisi kosmik khusus untukmu:\n` +
+      b + "\n" + document.querySelector('#punch .bullet').textContent + "\n" +
+      "Penutup: Tetap jadi cahaya di malam siapa pun, dengan cara yang cuma kamu punya. HBD! 🎂🌕\n" +
+      "dibuat oleh irfan + sad mode";
+    navigator.clipboard.writeText(text);
+    toast('Tersalin ke clipboard 📋');
+  }
+
+  function toast(msg){
+    const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),1400);
+  }
+
+  // ====== Balon terbang acak ======
+  function spawnBalloons(){
+    const colors=['#FF6B6B','#FFD166','#95E1D3','#A29BFE','#F6BD60','#00D1FF','#FF99C8'];
+    const cont=document.getElementById('balloons');
+    for(let i=0;i<14;i++){
+      const b=document.createElement('div');
+      b.className='balloon';
+      b.style.setProperty('--c', colors[Math.floor(Math.random()*colors.length)]);
+      b.style.left = Math.random()*100 + 'vw';
+      b.style.setProperty('--dur', (14 + Math.random()*10) + 's');
+      b.style.width = (36+Math.random()*18)+'px';
+      b.style.height = (48+Math.random()*22)+'px';
+      b.style.animationDelay = (-Math.random()*12)+'s';
+      cont.appendChild(b);
+    }
+  }
+
+  // ====== Fireworks (petasan) ======
+  const canvas = document.getElementById('fx');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  let W,H,particles=[],shapes=[];
+  function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+  addEventListener('resize', resize); resize();
+
+  class Particle{
+    constructor(x,y,col,vel,life){
+      this.x=x; this.y=y; this.vx=vel.x; this.vy=vel.y; this.alpha=1; this.col=col;
+      this.life=life; this.maxLife=life; this.size=2+Math.random()*2;
+      this.gravity = 0.06 + Math.random()*0.06;
+      this.drag = 0.992;
+    }
+    step(){
+      this.vx *= this.drag; this.vy = this.vy*this.drag + this.gravity;
+      this.x += this.vx; this.y += this.vy;
+      this.alpha = Math.max(0, this.life/this.maxLife);
+      this.life--;
+      return this.life>0 && this.alpha>0 && this.y < H+20;
+    }
+    draw(){
+      ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=this.alpha;
+      ctx.fillStyle=this.col;
+      ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=1;
+    }
+  }
+
+  function boom(x,y,colors=randPalette()){
+    const N = 42 + Math.floor(Math.random()*48);
+    for(let i=0;i<N;i++){
+      const a = Math.random()*Math.PI*2;
+      const sp = 2 + Math.random()*4.6;
+      const vel = { x: Math.cos(a)*sp, y: Math.sin(a)*sp };
+      const life = 40 + Math.floor(Math.random()*30);
+      const col = colors[Math.floor(Math.random()*colors.length)];
+      particles.push(new Particle(x,y,col,vel,life));
+    }
+  }
+
+  function randPalette(){
+    const banks = [
+      ['#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#bdb2ff'],
+      ['#ff9aa2','#ffb7b2','#ffdac1','#e2f0cb','#b5ead7','#c7ceea'],
+      ['#ffd166','#ef476f','#06d6a0','#118ab2','#a29bfe','#fcbf49'],
+      ['#f94144','#f3722c','#f8961e','#90be6d','#577590','#43aa8b']
+    ];
+    return banks[Math.floor(Math.random()*banks.length)];
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,W,H);
+    particles = particles.filter(p=>p.step());
+    for(const p of particles) p.draw();
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  function boomScreen(){
+    const x = innerWidth* (0.15 + Math.random()*0.7);
+    const y = innerHeight* (0.25 + Math.random()*0.4);
+    boom(x,y);
+  }
+  function boomMany(n=5){
+    for(let i=0;i<n;i++){
+      setTimeout(boomScreen, i*160);
+    }
+  }
+
+  // ====== Init ======
+  function init(){
+    render(); spawnBalloons();
+    // auto fireworks saat masuk
+    setTimeout(()=>boomMany(6), 500);
+    setTimeout(()=>boomMany(6), 1400);
+  }
+  init();
+</script>
+</body>
+</html>
